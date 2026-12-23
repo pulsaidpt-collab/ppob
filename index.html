@@ -136,13 +136,21 @@ var DEF={wa:"6281234567890",pass:"1234",products:[
 var HLR={Axiata:"0838,0831,0837,0832,0817,0818,0819,0859,0878,0877,0879,0839",Byu:"085154,085155,085156,085157,085158,085159,08513",Indosat:"0814,0815,0816,0855,0856,0857,0858",LOGIN:"1,2,3,4,5,6,7,8,9",Smartfren:"0881,0882,0883,0884,0885,0886,0887,0888,0889",Telkomsel:"0811,0812,0813,0821,0852,0853,0822,0823,0825,0851",Three:"0896,0897,0898,0899,0893,0895",Token:"01,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,32,34,39,45,46,50,51,52,53,54,55,56,60,86,87,88,93,98"};
 var db=load("pi_db",DEF),hist=load("pi_hist",[]),tab="home",cat=null,adm=false,edit=null,num="",sub="",fq="",fc="",HAS=["Pulsa","Paket Data","Token PLN"],GRP=["E-Wallet","Game","PDAM","Voucher","Multifinance"];
 if(!db.hlr)db.hlr=HLR;
+var DEFRX={id:"#(\\d+)",
+ proses:"akan diproses\nsedang diproses\n\\bpending\\b\nmenunggu",
+ sukses:"\\bSUKSES\\b\n\\bberhasil\\b\n\\bsuccess\\b",
+ gagal:"\\bGAGAL\\b\nditolak\ntidak berhasil\ntidak ditemukan\n\\bsalah\\b\n\\bfailed\\b",
+ sn:"\\bSN(?:/Ref)?\\s*[:=]\\s*(.+?)(?=\\.?\\s+(?:Hrg|Harga|Sal|Saldo)\\b|\\.?\\s*@|\\s+R#|$)\n\\btoken\\s*[:=]\\s*([\\d -]{16,30})",
+ harga:"\\b(?:Hrg|Harga)\\s*[:=]?\\s*(?:Rp\\.?\\s*)?([\\d.,]+)\n\\bSal(?:do)?\\s*[\\d.,]+\\s*-\\s*([\\d.,]+)\\s*=",
+ total:"\\b(?:TOTAL(?:\\s*(?:BAYAR|TAGIHAN))?|TTAG|JML\\s*BAYAR|JUMLAH\\s*BAYAR)\\s*[:=]?\\s*(?:Rp\\.?\\s*)?(\\d[\\d.,]{2,})\n\\bTAGIHAN\\s*[:=]?\\s*(?:Rp\\.?\\s*)?(\\d[\\d.,]{2,})",
+ rinci:"Nama = \\b(?:NAMA|A/N|AN)\\s*[:=]\\s*(.+?)(?=\\s*(?:[/,;|@]|\\.\\s|\\.?$|\\s[A-Za-z]+\\s*[:=]))\nID pelanggan = \\b(?:IDPEL|ID\\s*PEL|NOPEL)\\s*[:=]\\s*(\\d+)\nPeriode = \\b(?:PERIODE|BL/TH|BLTH)\\s*[:=]\\s*(.+?)(?=\\s*(?:[,;|@]|/[A-Za-z ]+[:=]|\\.\\s|\\.?$|\\s[A-Za-z]+\\s*[:=]))\nTagihan = \\b(?:RPTAG|TAGIHAN)\\s*[:=]\\s*(?:Rp\\.?\\s*)?(\\d[\\d.,]*\\d)\nBiaya admin = \\b(?:ADMIN|ADM)\\s*[:=]\\s*(?:Rp\\.?\\s*)?(\\d[\\d.,]*\\d)\nTotal bayar = \\b(?:TOTAL(?:\\s*(?:BAYAR|TAGIHAN))?|TTAG|JML\\s*BAYAR|JUMLAH\\s*BAYAR)\\s*[:=]\\s*(?:Rp\\.?\\s*)?(\\d[\\d.,]*\\d)"};
 var FMT={order:"{kode}.{tujuan}.{pin}",cekSaldo:"saldo.{pin}",isiSaldo:"tiket.{nominal}.{pin}",kirimSaldo:"trf.{nominal}.{agen}.{pin}",cek:"cek.{kode}.{tujuan}.{pin}",bayar:"bayar.{kode}.{tujuan}.{pin}",order2:"{kode}.{counter}.{tujuan}.{pin}",bayar2:"bayar.{kode}.{counter}.{tujuan}.{pin}",cekMutasi:"mutasi.{pin}",cekSaldoDL:"saldodl.{agen}.{pin}",cekStatus:"status.{tujuan}.{pin}",cekTrxAkhir:"trxakhir.{pin}",daftarDL:"daftar.{tujuan}.{nama}.{pin}",tukarKomisi:"tukarkomisi.{nominal}.{pin}",tukarPoin:"tukarpoin.{nominal}.{pin}",ubahPin:"ubahpin.{pinbaru}.{pin}",wajib:1},
 FM=[["order","Pembelian produk (pulsa, data, token, game, dll)"],["cekSaldo","Cek saldo"],["isiSaldo","Isi saldo"],["kirimSaldo","Kirim saldo"],["cek","Cek tagihan"],["bayar","Bayar tagihan"],["order2","Pembelian ke-2 dst (tujuan dan kode produk sama dalam 1 hari, counter otomatis)"],["bayar2","Bayar tagihan ke-2 dst (sama dalam 1 hari, counter otomatis)"],["cekMutasi","Akun: Cek mutasi"],["cekSaldoDL","Akun: Cek saldo DL"],["cekStatus","Akun: Cek status transaksi"],["cekTrxAkhir","Akun: Cek transaksi akhir"],["daftarDL","Akun: Daftar DL"],["tukarKomisi","Akun: Tukar komisi"],["tukarPoin","Akun: Tukar poin"],["ubahPin","Akun: Ubah PIN"]],
 AK=[["cekMutasi","Cek Mutasi","📒"],["cekSaldo","Cek Saldo","💰"],["cekSaldoDL","Cek Saldo DL","👥"],["cekStatus","Cek Status Transaksi","🔎"],["cekTrxAkhir","Cek Transaksi Akhir","🕘"],["daftarDL","Daftar DL","➕"],["tukarKomisi","Tukar Komisi","💸"],["tukarPoin","Tukar Poin","🎁"],["ubahPin","Ubah PIN","🔑"]],
 INFO=["cek","cekSaldo","ak_cekMutasi","ak_cekSaldoDL","ak_cekStatus","ak_cekTrxAkhir","ak_daftarDL","ak_ubahPin"],
 TAG=["Tagihan PLN","PDAM","BPJS","Telkom/IndiHome","TV Kabel","Multifinance","Pajak/PBB"],
 TL={order:"Terkirim ke WA",cek:"Cek tagihan",bayar:"Bayar tagihan",cekSaldo:"Cek saldo",isi:"Isi saldo",kirim:"Kirim saldo"};AK.forEach(function(a){TL["ak_"+a[0]]=a[1]});
-db.fmt=Object.assign({},FMT,db.fmt||{});if(!db.icons)db.icons={};db.shop=Object.assign({name:"PulsaIde",addr:"",foot:"Terima kasih"},db.shop||{});if(API)db.pass="";
+db.fmt=Object.assign({},FMT,db.fmt||{});db.rx=Object.assign({},DEFRX,db.rx||{});if(!db.icons)db.icons={};db.shop=Object.assign({name:"PulsaIde",addr:"",foot:"Terima kasih"},db.shop||{});if(API)db.pass="";
 function C(n,i,v,b,h){return{n:n,i:i,v:v,b:b?1:0,h:h?1:0}}
 var DEFCATS=[C("Pulsa","📱","nomor",0,1),C("Paket Data","🌐","nomor",0,1),C("Token PLN","⚡","meter",0,1),C("E-Wallet","👛","grup",0,1),C("Game","🎮","grup",0,1),C("Tagihan PLN","🧾","daftar",1,0),C("PDAM","💧","grup",1,0),C("BPJS","🏥","daftar",1,0),C("Telkom/IndiHome","📶","daftar",1,0),C("TV Kabel","📺","daftar",1,0),C("Multifinance","🏍️","grup",1,0),C("Pajak/PBB","🏛️","daftar",1,0),C("Voucher","🎟️","grup",0,0)];
 var METER=[],NG=[];
@@ -296,8 +304,13 @@ function bindHist(){
 /* Balasan WA: baca status, SN/token, harga. force=true melewati pengecekan nomor */
 function applyReply(h,t,force){var n=String(h.to||"").replace(/\D/g,"");
  if(!force&&n.length>5&&t.replace(/[\s\-.]/g,"").indexOf(n.replace(/^(0|62)/,""))<0){toast("Balasan ini tidak memuat nomor "+h.to+". Periksa dulu, lalu tekan Simpan.");return false}
- var r=parseWA(t);if(!r.st&&!r.sn&&!(h.t=="cek"&&r.price)){toast("Status atau SN tidak ditemukan di teks ini");return false}
- h.reply=t;if(h.st=="DRAFT")h.st="PENDING";if(r.st)h.st=r.st;if(r.sn)h.sn=r.sn;if(r.price)h.price=+r.price+(h.mk||0);if(h.t=="cek"&&!r.st&&r.price)h.st="SUKSES";save();return true}
+ var r=parseWA(t),beli=isBuy(h);
+ if(!r.st&&!r.sn&&!r.id&&!(h.t=="cek"&&(r.total||r.price))){toast("Status atau SN tidak ditemukan di teks ini");return false}
+ if(r.id&&beli&&((h.trxid&&h.trxid!=r.id)||hist.some(function(x){return x!==h&&x.trxid==r.id}))){toast("ID trx #"+r.id+" milik transaksi lain");return false}
+ h.reply=t;if(h.st=="DRAFT")h.st="PENDING";if(r.id)h.trxid=r.id;
+ if(r.st&&!(r.st=="PENDING"&&(h.st=="SUKSES"||h.st=="GAGAL")))h.st=r.st;if(r.sn)h.sn=r.sn;
+ if(beli){if(r.beli)h.beli=h.price=r.beli}else if(r.total||r.price){h.price=(r.total||r.price)+(h.mk||0);if(!r.st)h.st="SUKSES"}
+ save();return true}
 setInterval(function(){if(tab=="struk"&&document.visibilityState=="visible")pollOto()},4000);
 function loginView(){
  return '<div class="bar">Masuk admin</div><div class="box"><label>Kata sandi admin</label><input id="ap" type="password" placeholder="Kata sandi"><button class="btn" style="width:100%;margin-top:14px" id="lg">Masuk</button>'+(API?'<p class="empty" style="padding:12px 0 0">Lupa kata sandi? Jalankan fungsi resetPassword di Apps Script.</p>':'')+(!API&&db.pass=="1234"&&!db.passSet?'<p class="empty" style="padding:12px 0 0">Kata sandi awal: 1234. Ganti setelah masuk.</p>':'')+'</div>';
@@ -326,7 +339,7 @@ function adminView(){
  '<div class="box"><div class="sec" style="padding:12px 0 0">Pengaturan</div><label>Nomor WA center (awali 62)</label><input id="wa" inputmode="numeric" value="'+esc(db.wa)+'"><label>Nomor WA complain (kosongkan = pakai nomor WA center)</label><input id="wk" inputmode="numeric" value="'+esc(db.waK||"")+'"><label>'+(API?"Kata sandi admin baru (kosongkan = tidak diubah)":"Kata sandi admin")+'</label><input id="pw"'+(API?' type="password" autocomplete="new-password"':'')+' value="'+esc(db.pass)+'"><button class="btn" style="width:100%;margin-top:14px" id="sv">Simpan pengaturan</button></div>'+
  '<div class="box"><div class="sec" style="padding:12px 0 0">Ikon menu</div><p class="empty" style="padding:6px 0 0;font-size:11px;text-align:left">Unggah gambar PNG atau JPG (dipotong persegi dan diperkecil otomatis). Tombol Bawaan mengembalikan ikon asli.</p>'+ICL().map(function(x){return '<div class="row" style="align-items:center;margin-top:8px;gap:6px"><div class="mn" style="flex:0 0 46px;padding:0;box-shadow:none;background:none"><i style="margin:0">'+ic(x[0],x[2])+'</i></div><span style="flex:3;font-size:12px">'+esc(x[1])+'</span><button class="btn ghost sm" style="flex:0 0 auto" data-up="'+esc(x[0])+'">Gambar</button><button class="btn ghost sm" style="flex:0 0 auto" data-rs="'+esc(x[0])+'">Bawaan</button></div>'}).join("")+'<input type="file" id="uf" accept="image/png,image/jpeg" hidden></div>'+
  '<div class="box"><div class="sec" style="padding:12px 0 0">Cadangan data</div><div class="row" style="margin-top:10px"><button class="btn ghost sm" id="bk">Unduh cadangan</button><button class="btn ghost sm" id="rs">Pulihkan</button></div><input type="file" id="rf" accept=".json" hidden><p class="empty" style="padding:10px 0 0;font-size:11px">Data tersimpan di browser ini. Unduh cadangan secara berkala agar aman.</p></div>'+
- (API?otoBox():"")+'<div class="box"><div class="sec" style="padding:12px 0 0">Format pesan WhatsApp</div><p class="empty" style="padding:6px 0 0;font-size:11px;text-align:left">Variabel: {kode} {tujuan} {nominal} {agen} {pin} {counter} {nama} {pinbaru}. Menu Akun menampilkan kolom isian sesuai variabel yang dipakai.</p>'+FM.map(function(f){return '<label>'+f[1]+'</label><input id="fm_'+f[0]+'" value="'+esc(db.fmt[f[0]])+'">'}).join("")+'<label>Wajib cek sebelum bayar tagihan</label><select id="fm_wajib"><option value="1"'+(db.fmt.wajib?" selected":"")+'>Ya</option><option value="0"'+(db.fmt.wajib?"":" selected")+'>Tidak</option></select><div class="sec" style="padding:16px 0 0">Data struk</div><label>Nama toko</label><input id="sh_n" value="'+esc(db.shop.name)+'"><label>Alamat / telepon</label><input id="sh_a" value="'+esc(db.shop.addr)+'"><label>Pesan bawah struk</label><input id="sh_f" value="'+esc(db.shop.foot)+'"><button class="btn" style="width:100%;margin-top:14px" id="fs">Simpan format dan struk</button></div>'+
+ (API?otoBox():"")+rxBox()+'<div class="box"><div class="sec" style="padding:12px 0 0">Format pesan WhatsApp</div><p class="empty" style="padding:6px 0 0;font-size:11px;text-align:left">Variabel: {kode} {tujuan} {nominal} {agen} {pin} {counter} {nama} {pinbaru}. Menu Akun menampilkan kolom isian sesuai variabel yang dipakai.</p>'+FM.map(function(f){return '<label>'+f[1]+'</label><input id="fm_'+f[0]+'" value="'+esc(db.fmt[f[0]])+'">'}).join("")+'<label>Wajib cek sebelum bayar tagihan</label><select id="fm_wajib"><option value="1"'+(db.fmt.wajib?" selected":"")+'>Ya</option><option value="0"'+(db.fmt.wajib?"":" selected")+'>Tidak</option></select><div class="sec" style="padding:16px 0 0">Data struk</div><label>Nama toko</label><input id="sh_n" value="'+esc(db.shop.name)+'"><label>Alamat / telepon</label><input id="sh_a" value="'+esc(db.shop.addr)+'"><label>Pesan bawah struk</label><input id="sh_f" value="'+esc(db.shop.foot)+'"><button class="btn" style="width:100%;margin-top:14px" id="fs">Simpan format dan struk</button></div>'+
  catBox()+linkBox()+'<div class="box" id="pf"'+(e.id?' style="border:2px solid var(--pri)"':'')+'><div class="sec" style="padding:12px 0 0">'+(e.id?'Ubah produk':'Tambah produk')+'</div><label>Kategori</label><select id="pc">'+CATS.map(function(c){return '<option'+(e.cat==c[0]?' selected':'')+'>'+c[0]+'</option>'}).join("")+'</select>'+
  '<label>Operator (sesuai data HLR)</label><select id="po"><option value="">Semua operator</option>'+Object.keys(db.hlr).map(function(o){return '<option'+(e.op==o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'+
  '<label>Nama produk</label><input id="pn" value="'+esc(e.name||"")+'" placeholder="Telkomsel 10.000">'+
@@ -383,6 +396,7 @@ function bind(){
  var bk2=$("#bk");if(bk2){bk2.onclick=function(){var b=new Blob([JSON.stringify({db:db,hist:hist,comp:comp})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="cadangan-pulsaide.json";document.body.appendChild(a);a.click();a.remove()};
   $("#rs").onclick=function(){$("#rf").click()};
   $("#rf").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.db||!d.db.products)throw 0;localStorage.setItem("pi_db",JSON.stringify(d.db));localStorage.setItem("pi_hist",JSON.stringify(d.hist||[]));localStorage.setItem("pi_comp",JSON.stringify(d.comp||[]));location.reload()}catch(e){toast("File cadangan tidak valid")}};r.readAsText(f)}}
+ rxBind();
  var fs=$("#fs");if(fs)fs.onclick=function(){var nf={};for(var i=0;i<FM.length;i++){var v=$("#fm_"+FM[i][0]).value.trim();if(!v){toast("Format "+FM[i][1].toLowerCase()+" tidak boleh kosong");return}nf[FM[i][0]]=v}nf.wajib=+$("#fm_wajib").value;db.fmt=nf;db.shop={name:$("#sh_n").value.trim()||"PulsaIde",addr:$("#sh_a").value.trim(),foot:$("#sh_f").value.trim()};save();toast("Format dan struk disimpan");render()};
  var mks=$("#mks");if(mks)mks.onclick=function(){db.mk=+$("#mk").value.replace(/\D/g,"")||0;$("#mk").value=db.mk;save();toast("Markup "+rp(db.mk)+" disimpan")};
  var hs=$("#hs");if(hs)hs.onclick=function(){var r={};$("#hlr").value.split("\n").forEach(function(l){var i=l.indexOf(":");if(i>0){var k=l.slice(0,i).trim(),v=l.slice(i+1).split(",").map(function(x){return x.replace(/\D/g,"")}).filter(Boolean).join(",");if(k&&v)r[k]=v}});if(!Object.keys(r).length){toast("Format HLR belum benar");return}db.hlr=r;save();toast("Data HLR disimpan");render()};
@@ -430,7 +444,7 @@ function sheet(o){
   function watch(){var cb=o.acts.map(function(a,i){return a.t=="cek"?s.querySelector('[data-a="'+i+'"]'):null}).filter(Boolean)[0];var label=cb?cb.textContent:"",last="",buys=[].filter.call(s.querySelectorAll("[data-a]"),function(b){return o.acts[+b.dataset.a].t!="cek"});
    function show(){if(!s.isConnected){clearInterval(tm);return}var t=V().tujuan,w=W&&hist.filter(function(h){return h.id==W&&h.to==t})[0],x=w&&w.t!="cek"?w:(cb&&hist.filter(function(h){return h.t=="cek"&&h.code==o.vars.kode&&h.to==t})[0]),html="",busy=false,buy=x&&x.t!="cek";
     if(x){var done=x.st=="SUKSES"||x.st=="GAGAL";
-     if(done)html='<div class="cekbox '+(x.st=="GAGAL"?"no":"yes")+'"><b>'+(x.st=="GAGAL"?(buy?"✕ Transaksi gagal":"✕ Cek gagal"):(buy?"✓ Transaksi sukses":"✓ Jawaban cek diterima")+(x.price?" · "+rp(x.price):""))+'</b>'+(buy?snView(x):"")+'<div>'+esc(x.reply||x.msg||"")+'</div>'+(buy&&x.st=="SUKSES"?'<button class="btn acc" data-c="'+x.id+'">🖨 Cetak struk</button>':"")+'</div>';
+     if(done)html='<div class="cekbox '+(x.st=="GAGAL"?"no":"yes")+'"><b>'+(x.st=="GAGAL"?(buy?"✕ Transaksi gagal":"✕ Cek gagal"):(buy?"✓ Transaksi sukses":"✓ Jawaban cek diterima")+(x.price?" · "+rp(x.price):""))+'</b>'+(buy?snView(x):"")+'<div style="white-space:pre-line">'+esc(ringkas(x))+'</div>'+(buy&&x.st=="SUKSES"?'<button class="btn acc" data-c="'+x.id+'">🖨 Cetak struk</button>':"")+'</div>';
      else if(x.rid){var d=Math.max(0,Math.floor((Date.now()-(x.ts||0))/1000));
       if(x.ts&&d<90){busy=true;html='<div class="cekbox"><span class="spin"></span><b>Menunggu jawaban… '+d+' detik</b><div>Jangan kirim ulang.</div></div>'}
       else html='<div class="cekbox no"><b>Belum ada jawaban</b><div>Periksa balasan di WhatsApp atau Riwayat sebelum mengirim ulang.</div></div>';
@@ -495,7 +509,9 @@ function pollOto(force){
   hist.forEach(function(h){var x=h.rid&&d.list[h.rid];if(!x)return;
    if(x.st&&x.st!=h.st&&x.st!="BATAL"&&!(h.st=="DRAFT"&&x.st=="PENDING"&&(!x.msg||x.msg=="Dikirim via WA"))){h.st=x.st;ch=1;if(x.st=="SUKSES"&&isBuy(h))baru=h;else if(x.st=="GAGAL")toast("Transaksi "+h.name+" gagal")}
    if(x.sn&&x.sn!=h.sn){h.sn=x.sn;ch=1}
-   if(x.price&&x.st=="SUKSES"&&x.price+(h.mk||0)!=h.price){h.price=x.price+(h.mk||0);ch=1}
+   if(x.trxid&&x.trxid!=h.trxid){h.trxid=x.trxid;ch=1}
+   if(isBuy(h)){if(x.beli&&(h.beli!=x.beli||h.price!=x.beli)){h.beli=h.price=x.beli;ch=1}}
+   else if(x.price&&x.st=="SUKSES"&&x.price+(h.mk||0)!=h.price){h.price=x.price+(h.mk||0);ch=1}
    if(x.msg!==undefined&&x.msg!=h.msg){h.msg=x.msg;ch=1}});
   if(ch){save();var ae=document.activeElement,busy=document.querySelector("#app .sheet,#app .scan");
    if(tab=="struk")drawHist();else if(!busy&&tab=="home"&&!(ae&&ae.tagName=="INPUT")){var vv=$("#v"),sc=vv.scrollTop;render();vv.scrollTop=sc}
@@ -597,15 +613,32 @@ function kompView(){
  var tr=[];hist.forEach(function(h,i){if(INFO.indexOf(h.t)<0)tr.push([h,i])});
  return '<div class="bar">Complain</div><div class="box"><label>Transaksi yang dikeluhkan</label><select id="kt"><option value="">Tidak terkait transaksi</option>'+tr.map(function(x){return '<option value="'+x[1]+'">'+esc(x[0].name)+' · '+esc(x[0].to||x[0].amt||"")+' · '+esc(x[0].at)+'</option>'}).join("")+'</select><label>Jenis keluhan</label><select id="kj">'+JK.map(function(j){return '<option>'+j+'</option>'}).join("")+'</select><label>Keterangan</label><textarea id="kk" rows="4" placeholder="Jelaskan masalahnya"></textarea><button class="btn" style="width:100%;margin-top:14px" id="ks">Kirim complain ke WA</button></div><div class="sec">Complain terkirim</div><div class="list">'+(comp.length?comp.map(function(c){return '<div class="it"><div><b>'+esc(c.j)+'</b><small>'+esc(c.n?c.n+" · ":"")+esc(c.at)+'</small></div><span class="tag">Terkirim</span></div>'}).join(""):'<div class="empty">Belum ada complain.</div>')+'</div>';
 }
-function parseWA(t){
- var r={},l=t.toLowerCase();
- if(/gagal|tidak berhasil|ditolak/.test(l))r.st="GAGAL";else if(/sukses|berhasil|success/.test(l))r.st="SUKSES";else if(/pending|diproses|menunggu/.test(l))r.st="PENDING";
- var m=t.match(/(?:\bSN\b|S\/N|serial(?:\s*number)?|no\.?\s*ref|\bref\b)\s*[:=]?\s*([A-Za-z0-9\-\/\.]{6,})/i);if(m)r.sn=m[1];
- var tk=/(?:\bSN\b(?:\s*\/\s*ref)?|\btoken\b)\s*[:=#]?\s*((?:\d{4}[ -]?){4}\d{4})(?!\d)/i.exec(t);
- if(tk){var rest=t.slice(tk.index+tk[0].length),inf=rest.charAt(0)=="/"?rest.split(/\n|\.?\s*(?:\bsaldo\b|\bsisa\b|\bhrg\b|\bharga\b|@)/i)[0].replace(/[.\s]+$/,""):"";r.sn=tk[1].replace(/\D/g,"")+inf.slice(0,120)}
- var h=t.match(/(?:harga|total|bayar|nominal)\D{0,12}?(?:rp\.?\s*)?([\d.,]{3,})/i)||t.match(/rp\.?\s*([\d.,]{3,})/i);
- if(h)r.price=h[1].replace(/[.,]00$/,"").replace(/\D/g,"");
+/* Cocokkan teks dengan daftar regex (satu pola per baris). Hasil = grup pertama, atau seluruh kecocokan */
+function rxFind(list,t){var a=String(list||"").split("\n");for(var i=0;i<a.length;i++){var p=a[i].trim();if(!p)continue;try{var m=new RegExp(p,"i").exec(t);if(m)return String(m[1]!==undefined?m[1]:m[0])}catch(e){}}return ""}
+function angka(s){return +String(s).replace(/[.,]+$/,"").replace(/[.,]00$/,"").replace(/\D/g,"")||0}
+function parseWA(t,rx){
+ rx=rx||db.rx;t=String(t).replace(/\s+/g," ").trim();var r={},v;
+ if(rxFind(rx.gagal,t))r.st="GAGAL";else if(rxFind(rx.sukses,t))r.st="SUKSES";else if(rxFind(rx.proses,t))r.st="PENDING";
+ v=rxFind(rx.id,t);if(v)r.id=v;
+ v=rxFind(rx.sn,t).replace(/[.\s]+$/,"");
+ if(v){var k=/^((?:\d{4}[ -]?){4}\d{4})(?!\d)(.*)$/.exec(v);r.sn=k?k[1].replace(/\D/g,"")+k[2]:v}
+ v=angka(rxFind(rx.harga,t));if(v)r.beli=r.price=v;
+ v=angka(rxFind(rx.total,t));if(v)r.total=v;
  return r}
+/* Teks yang ditampilkan: jawaban server tidak pernah ditampilkan utuh */
+function rinciDari(t,list){var out=[];String(list||"").split("\n").forEach(function(l){var i=l.indexOf("=");if(i<1)return;var v=rxFind(l.slice(i+1),t).trim();if(v)out.push(l.slice(0,i).trim()+": "+v)});return out.join("\n")}
+function ringkas(h){var t=h.reply||h.msg||"";if(!t)return "";var r=parseWA(t),s=t.replace(/\s+/g," ").trim();
+ if(r.st=="GAGAL"){var m=/\bGAGAL\b[\s,.:;-]*(.*?)(?=\.?\s*\bSal(?:do)?\b|\s*@|\s+R#|$)/i.exec(s);return m&&m[1]?"Alasan: "+m[1]:""}
+ if(h.t=="cek"||h.t=="bayar"){var d=rinciDari(s,db.rx.rinci);if(d)return d}
+ return r.st||r.id||r.total||/\bSal(do)?\b/i.test(t)?"":t}
+function jualStruk(h){return h.jual||(h.beli?h.beli+(h.mk||0):h.price)}
+var RXF=[["id","ID trx"],["proses","Status proses"],["sukses","Status sukses"],["gagal","Status gagal"],["sn","SN sukses"],["harga","Harga beli"],["total","Total tagihan"],["rinci","Rincian tagihan (Nama = regex)"]];
+function rxBox(){return '<div class="box"><div class="sec" style="padding:12px 0 0">Regex balasan</div><p class="empty" style="padding:6px 0 0;font-size:11px;text-align:left">Satu pola per baris, dicoba dari atas. Untuk ID trx, SN, dan harga, isi yang diambil adalah bagian di dalam kurung ( ). Huruf besar dan kecil dianggap sama.</p>'+RXF.map(function(f){return '<label>'+f[1]+'</label><textarea id="rx_'+f[0]+'" rows="3" spellcheck="false">'+esc(db.rx[f[0]])+'</textarea>'}).join("")+'<label>Uji dengan contoh balasan</label><textarea id="rxt" rows="3" placeholder="Tempel balasan di sini"></textarea><button class="btn ghost sm" id="rxu" style="width:100%;margin-top:8px">Uji pola</button><div id="rxo" style="font-size:12px;white-space:pre-wrap;word-break:break-all;margin-top:8px"></div><div class="row" style="margin-top:10px"><button class="btn ghost sm" id="rxd">Isi pola bawaan</button><button class="btn sm" id="rxs">Simpan regex</button></div></div>'}
+function rxBind(){var s=$("#rxs");if(!s)return;
+ function ambil(){var o={};for(var i=0;i<RXF.length;i++){var k=RXF[i][0],v=$("#rx_"+k).value.trim(),a=v.split("\n");for(var j=0;j<a.length;j++){try{new RegExp((k=="rinci"?a[j].slice(a[j].indexOf("=")+1):a[j]).trim(),"i")}catch(e){toast("Regex "+RXF[i][1]+" baris "+(j+1)+" salah");return null}}o[k]=v}return o}
+ s.onclick=function(){var o=ambil();if(!o)return;db.rx=o;save();toast("Regex disimpan")};
+ $("#rxd").onclick=function(){RXF.forEach(function(f){$("#rx_"+f[0]).value=DEFRX[f[0]]});toast("Pola bawaan diisi, tekan Simpan regex")};
+ $("#rxu").onclick=function(){var o=ambil(),t=$("#rxt").value.trim();if(!o||!t)return;var r=parseWA(t,o);$("#rxo").textContent="ID trx: "+(r.id?"#"+r.id:"-")+"\nStatus: "+(r.st=="PENDING"?"PROSES":r.st||"-")+"\nSN: "+(r.sn||"-")+"\nHarga beli: "+(r.beli?rp(r.beli):"-")+"\nTotal tagihan: "+(r.total?rp(r.total):"-")+"\n"+rinciDari(t.replace(/\s+/g," "),o.rinci)}}
 function popup(html){var s=document.createElement("div");s.className="sheet";s.innerHTML='<div>'+html+'<button class="btn ghost" style="width:100%;margin-top:10px" id="x">Tutup</button></div>';$("#app").appendChild(s);ovOpen(s);s._cl=function(){ovClose(s);render()};s.onclick=function(e){if(e.target==s)s._cl()};$("#x").onclick=s._cl;return s}
 var OUTBTN='<button class="btn acc" id="bt" style="width:100%;margin-top:14px;font-size:16px;padding:14px">🖨 Cetak Bluetooth</button><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="shw">Print biasa</button><button class="btn ghost sm" id="shi">Kirim gambar</button><button class="btn ghost sm" id="shp">PDF</button></div>';
 function outBind(T,H){
@@ -614,18 +647,18 @@ function outBind(T,H){
  $("#bt").onclick=async function(){var t=T();if(!t)return;try{toast(pdev?"Mencetak...":"Pilih printer...");await btPrint(t);toast("Struk dicetak")}catch(e){toast(e&&e.name=="NotFoundError"?"Pemilihan printer dibatalkan":(e&&e.message)||"Gagal mencetak")}}}
 function struk(i){
  var h=hist[i];if(!h||h.st!="SUKSES")return;
- function T(){var v=$("#jual"),n=v?+v.value.replace(/\D/g,""):0;return strukTxt(h,{price:n||h.price,status:h.st,sn:getSN(h)})}
- var s=popup('<b style="font-size:16px">Struk</b><img class="prev" id="prv" alt="Pratinjau struk"><label>Harga di struk (ubah jika beda dengan harga jual)</label><input id="jual" inputmode="numeric" value="'+esc(h.jual||h.price||"")+'">'+OUTBTN);
+ function T(){var v=$("#jual"),n=v?+v.value.replace(/\D/g,""):0;return strukTxt(h,{price:n||jualStruk(h),status:h.st,sn:getSN(h)})}
+ var s=popup('<b style="font-size:16px">Struk</b><img class="prev" id="prv" alt="Pratinjau struk"><label>Harga di struk (ubah jika beda dengan harga jual)</label><input id="jual" inputmode="numeric" value="'+esc(jualStruk(h)||"")+'">'+OUTBTN);
  function draw(){s.querySelector("#prv").src=strukCanvas(T()).toDataURL("image/png")}
  s.querySelector("#jual").oninput=function(){h.jual=+this.value.replace(/\D/g,"")||0;save();draw()};draw();outBind(T,function(){return h})}
 function detail(i){
  var h=hist[i];if(!h)return;var last="";
  var s=popup('<b style="font-size:16px">Detail transaksi</b><div id="db"></div>'),box=s.querySelector("#db");
  function draw(){if(!s.isConnected){clearInterval(tm);return}
-  var g=stl(h),fin=h.st=="SUKSES"||h.st=="GAGAL",ket=h.reply||h.msg||"";
-  var rows=[["Produk",h.name],["Kode",h.code],["Tujuan",h.to],["Waktu",h.at],["Status",g[0]],["Harga",h.price?rp(h.price):""]].filter(function(r){return r[1]});
+  var g=stl(h),fin=h.st=="SUKSES"||h.st=="GAGAL",ket=ringkas(h);
+  var rows=[["Produk",h.name],["ID trx",h.trxid?"#"+h.trxid:""],["Kode",h.code],["Tujuan",h.to],["Waktu",h.at],["Status",g[0]],["Harga",h.price?rp(h.price):""]].filter(function(r){return r[1]});
   var html=rows.map(function(r){return '<div style="display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:14px"><span style="color:var(--mut)">'+r[0]+'</span><span style="text-align:right;word-break:break-all">'+esc(r[1])+'</span></div>'}).join("")+snView(h)+
-   '<label>Keterangan</label><div style="font-size:12px;white-space:pre-wrap;word-break:break-word">'+esc(ket||"Belum ada keterangan.")+'</div>'+
+   (ket?'<label>Keterangan</label><div style="font-size:12px;white-space:pre-wrap;word-break:break-word">'+esc(ket)+'</div>':'')+
    (fin?'':(h.rid?'<div style="margin-top:10px;font-size:12px;color:var(--mut)"><span class="spin"></span>Status diperbarui otomatis.</div>':'')+'<button class="btn ghost sm" id="pst" style="width:100%;margin-top:10px">📋 Belum berubah? Salin balasan WA, lalu ketuk di sini</button><div id="man" hidden><textarea id="rb" rows="3" placeholder="Tempel balasan WA di sini"></textarea><button class="btn sm" id="rs1" style="margin-top:8px">Simpan</button></div>')+
    (isBuy(h)&&h.st=="SUKSES"?'<button class="btn acc" id="cs" style="width:100%;margin-top:12px;font-size:16px;padding:14px">🖨 Cetak struk</button>':'');
   if(html==last)return;last=html;box.innerHTML=html;
@@ -774,11 +807,11 @@ var PEND={newPass:""},APASS="",pt=null,NOSYNC=0,lastPull=0;
 function post(b){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}).then(function(r){return r.json()})}
 function applyRemote(d){var s=d.settings||{};db.oto=!!d.oto;
  if(d.products&&d.products.length)db.products=d.products.map(function(p,i){return{id:i+1,cat:String(p.cat),sub:String(p.sub||""),op:String(p.op||""),name:String(p.name),code:String(p.code),price:Number(p.price)||0,cek:String(p.cek||"")}});
- if(d.init){if(s.wa)db.wa=String(s.wa);if(s.mk!==undefined&&s.mk!=="")db.mk=+s.mk||0;db.waK=s.waK?String(s.waK):"";if(s.fmt)db.fmt=Object.assign({},FMT,s.fmt);if(s.shop)db.shop=Object.assign({name:"PulsaIde",addr:"",foot:"Terima kasih"},s.shop);if(s.hlr&&Object.keys(s.hlr).length)db.hlr=s.hlr;db.icons=d.icons||{};if(s.cats&&s.cats.length){db.cats=s.cats.map(function(c){return{n:String(c.n),i:String(c.i||"📦"),v:c.v||"daftar",b:c.b?1:0,h:c.h?1:0}});rebuild()}if(s.appUrl!==undefined)db.appUrl=String(s.appUrl||"")}
+ if(d.init){if(s.wa)db.wa=String(s.wa);if(s.mk!==undefined&&s.mk!=="")db.mk=+s.mk||0;db.waK=s.waK?String(s.waK):"";if(s.fmt)db.fmt=Object.assign({},FMT,s.fmt);if(s.rx)db.rx=Object.assign({},DEFRX,s.rx);if(s.shop)db.shop=Object.assign({name:"PulsaIde",addr:"",foot:"Terima kasih"},s.shop);if(s.hlr&&Object.keys(s.hlr).length)db.hlr=s.hlr;db.icons=d.icons||{};if(s.cats&&s.cats.length){db.cats=s.cats.map(function(c){return{n:String(c.n),i:String(c.i||"📦"),v:c.v||"daftar",b:c.b?1:0,h:c.h?1:0}});rebuild()}if(s.appUrl!==undefined)db.appUrl=String(s.appUrl||"")}
  NOSYNC=1;save();NOSYNC=0}
 function pull(){if(!API)return Promise.resolve();lastPull=Date.now();return fetch(API+(API.indexOf("?")>-1?"&":"?")+"t="+Date.now()).then(function(r){return r.json()}).then(function(d){if(!d||!d.ok)throw new Error("bad");applyRemote(d)})}
 function sync(now){if(!API||!adm||NOSYNC)return;clearTimeout(pt);pt=setTimeout(doPush,now?0:700)}
-function doPush(){var np=PEND.newPass||"",b={action:"save",pass:APASS,newPass:np,data:{mk:+db.mk||0,wa:db.wa,waK:db.waK||"",fmt:db.fmt,shop:db.shop,hlr:db.hlr,icons:db.icons,cats:db.cats,appUrl:db.appUrl||"",products:db.products.map(function(p){return{cat:p.cat,sub:p.sub||"",op:p.op||"",name:p.name,code:p.code,price:p.price,cek:p.cek||""}})}};
+function doPush(){var np=PEND.newPass||"",b={action:"save",pass:APASS,newPass:np,data:{mk:+db.mk||0,wa:db.wa,waK:db.waK||"",fmt:db.fmt,rx:db.rx,shop:db.shop,hlr:db.hlr,icons:db.icons,cats:db.cats,appUrl:db.appUrl||"",products:db.products.map(function(p){return{cat:p.cat,sub:p.sub||"",op:p.op||"",name:p.name,code:p.code,price:p.price,cek:p.cek||""}})}};
  post(b).then(function(r){if(r.ok){if(np){APASS=np;PEND.newPass=""}toast("Tersimpan ke Google Sheets")}else toast(r.err||"Gagal menyimpan ke Sheets")}).catch(function(){toast("Gagal terhubung ke Google Sheets")})}
 function homeNow(){return tab=="home"&&!cat}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState=="visible"&&API&&!adm&&Date.now()-lastPull>60000)pull().then(function(){if(homeNow())render()}).catch(function(){})});
